@@ -1,0 +1,57 @@
+VINOTRANSIT — FRONTEND HANDOFF
+
+Tonight: all files in static/ are ready for a standalone demonstration.
+Open static/index.html in your browser. The default MODE in app.js is "demo":
+no Python server, AWS, real requests, or actual shipments are involved.
+
+Backend integration tomorrow:
+1. Mount static/ in FastAPI (e.g. /static), and redirect GET / to /static/index.html.
+   CSS, JS and hero.jpg are linked relative to index.html, so both opening the
+   local HTML file and serving it under /static work.
+2. Connect POST /shipping/quote and POST /shipping/request.
+3. Change const MODE = "demo" to "api" in app.js once these are working.
+   There is no silent fallback to demo data if a real API request fails.
+4. The preview route and weight tables are currently frontend reference data.
+   We'll reconcile them with rates.py and GET /destinations tomorrow.
+   Python must be the authoritative source of validation and final prices.
+
+POST /shipping/quote request example:
+{
+  "customer_type": "individual",
+  "product_type": "champagne",
+  "case_size": 6,
+  "case_quantity": 2,
+  "destination": "DE",
+  "dispatch_date": "2027-02-02",
+  "delivery_service": "express",
+  "insurance": true,
+  "declared_value": 500,
+  "company_name": null
+}
+
+Proposed API response contract:
+{
+  "weight_kg": 22,
+  "price_breakdown": {
+    "destination_fee": 12,
+    "transportation": 33,
+    "packaging": 9,
+    "express": 12,
+    "insurance": 10,
+    "discount": 0
+  },
+  "total_price": 76,
+  "currency": "EUR",
+  "estimated_arrival_from": "2027-02-03",
+  "estimated_arrival_to": "2027-02-05"
+}
+Prices in EUR, discount is a positive amount deducted from the total.
+Dates are ISO format YYYY-MM-DD. For submissions, POST /shipping/request
+receives the original shipment request and returns any successful 2xx
+acknowledgment after server-side validation. No real submission is claimed.
+
+Unapproved details used provisionally for the visual demo:
+Standard / express business-day ranges: FR 3 / 1–2; BE 2–4 / 1–2;
+NL 3–5 / 1–3; DE 3–5 / 1–3; ES 4–6 / 2–3; LU 3–4 / 1–2;
+GB and CH 5–8 / unavailable. Weekend dispatch is rejected; weekends
+are skipped for arrival. Confirm these rules tomorrow.

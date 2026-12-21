@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#702f3d">
+  <title>VinoTransit | Wine & Champagne Logistics</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header id="home" class="brand">
+    <a class="wordmark" href="#home" aria-label="VinoTransit home"><span class="flourish">V</span>INO<span
+        class="flourish">T</span>RANSIT</a>
+    <p>Specialists in wine and champagne logistics since 1923.</p>
+  </header>
+  <nav class="navigation" aria-label="Main navigation">
+    <a href="#home">Home</a>
+    <a href="#destinations">Destinations</a>
+    <a href="#quotation" id="nav-quote">Get a quote</a>
+  </nav>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <h1 id="hero-heading">Fine wines &amp; champagne.</h1>
+        <a class="button hero-button" href="#quotation">Request a quotation <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section id="quotation" class="quotation-section">
+      <div class="section-title">
+        <h2>Request a shipping quotation</h2>
+        <p>From France to your destination, for private and professional shipments.</p>
+      </div>
+      <div class="progress" aria-label="Quotation progress">
+        <span class="active" data-step="form" aria-current="step">Shipment details</span>
+        <span data-step="review">Quotation review</span>
+        <span data-step="confirmation">Confirmation</span>
+      </div>
+
+      <section id="form-screen" class="panel" aria-labelledby="details-heading">
+        <form id="quote-form">
+          <fieldset class="customer-field">
+            <legend id="details-heading">Customer type</legend>
+            <div class="customer-options">
+              <label class="choice">
+                <input type="radio" name="customer_type" value="individual" checked>
+                <span class="choice-main"><strong>Individual</strong><small>Private shipments · Up to 60
+                    kg</small></span>
+                <span class="radio-mark"></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="customer_type" value="professional">
+                <span class="choice-main"><strong>Professional</strong><small>Commercial shipments · Up to 150
+                    kg</small></span>
+                <span class="radio-mark"></span>
+              </label>
+            </div>
+          </fieldset>
+          <div id="company-field" class="field" hidden>
+            <label for="company_name">Company name <span class="optional">(optional)</span></label>
+            <input id="company_name" name="company_name" type="text" maxlength="100" placeholder="Your company">
+            <p class="hint">A 10% transportation discount applies from 50 kg.</p>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="product_type">Product type</label>
+              <select id="product_type" name="product_type" required>
+                <option value="wine">Wine</option>
+                <option value="champagne">Champagne</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="case_size">Case format</label>
+              <select id="case_size" name="case_size" required>
+                <option value="3">3 bottles</option>
+                <option value="6" selected>6 bottles</option>
+                <option value="12">12 bottles</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="case_quantity">Number of cases</label>
+              <input id="case_quantity" name="case_quantity" type="number" min="1" step="1" value="1" required>
+            </div>
+            <div class="field">
+              <label for="destination">Destination <span class="optional">from France</span></label>
+              <select id="destination" name="destination" required></select>
+            </div>
+            <div class="field">
+              <label for="dispatch_date">Dispatch date</label>
+              <input id="dispatch_date" name="dispatch_date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="delivery_service">Delivery service</label>
+              <select id="delivery_service" name="delivery_service" required>
+                <option value="standard">Standard</option>
+                <option value="express">Express (+€12)</option>
+              </select>
+              <p class="hint" id="express-hint" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="weight-summary">
+            <span>Estimated shipment weight</span><strong id="weight-value">9 kg</strong>
+          </div>
+          <p id="weight-error" class="error" role="alert" hidden></p>
+
+          <div class="insurance">
+            <label class="insurance-choice" for="insurance">
+              <input id="insurance" name="insurance" type="checkbox">
+              <span><strong>Enhanced shipment protection</strong><small>Optional cover for loss, breakage and
+                  transport-related damage, subject to review.</small></span>
+            </label>
+            <div id="insurance-field" class="field" hidden>
+              <label for="declared_value">Declared value (€)</label>
+              <input id="declared_value" name="declared_value" type="number" min="0.01" max="2000" step="0.01"
+                placeholder="e.g. 500">
+              <p class="hint">2% of declared value, minimum €5; maximum declared value €2,000.</p>
+            </div>
+          </div>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <div class="panel-actions"><button type="submit" class="button" id="calculate-button">Calculate quotation
+              <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
+
+      <section id="review-screen" class="panel" hidden aria-labelledby="review-heading">
+        <div class="review-heading">
+          <h2 id="review-heading" tabindex="-1">Your shipping quotation</h2>
+          <div class="route"><span>France</span><span class="route-line" aria-hidden="true">⟶</span><span
+              id="review-destination"></span></div>
+          <p id="review-customer" class="hint"></p>
+        </div>
+        <div class="review-columns">
+          <div class="shipment-card">
+            <h3>Shipment summary</h3>
+            <dl class="summary-list">
+              <div>
+                <dt>Product</dt>
+                <dd id="review-product"></dd>
+              </div>
+              <div>
+                <dt>Cases</dt>
+                <dd id="review-cases"></dd>
+              </div>
+              <div>
+                <dt>Weight</dt>
+                <dd id="review-weight"></dd>
+              </div>
+              <div>
+                <dt>Service</dt>
+                <dd id="review-service"></dd>
+              </div>
+              <div>
+                <dt>Dispatch</dt>
+                <dd id="review-date"></dd>
+              </div>
+            </dl>
+            <div class="arrival"><span>Estimated arrival</span><strong id="review-arrival"></strong><small>Business days
+                · subject to review</small></div>
+          </div>
+          <div class="price-card">
+            <h3>Price breakdown</h3>
+            <dl id="price-lines" class="price-list"></dl>
+            <div class="total"><span>Estimated total</span><strong id="review-total"></strong></div>
+          </div>
+        </div>
+        <p id="customs-note" class="notice" hidden>Customs duties and taxes are not included in this quotation.</p>
+        <p class="notice">Final quotation and protection conditions are subject to examination.</p>
+        <p id="review-error" class="error" role="alert" hidden></p>
+        <div class="panel-actions split">
+          <button type="button" class="button secondary" id="edit-quote">← Modify shipment</button>
+          <button type="button" class="button" id="submit-quote">Submit quotation request</button>
+        </div>
+      </section>
+
+      <section id="confirmation-screen" class="panel confirmation" hidden aria-labelledby="confirmation-heading">
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h2 id="confirmation-heading" tabindex="-1">Quotation request received</h2>
+        <p>Your shipment details are ready for examination by our specialist logistics team.</p>
+        <div class="confirmation-total"><span>Estimated quotation</span><strong id="confirmation-total"></strong></div>
+        <p class="hint">Portfolio simulation · No actual request has been sent.</p>
+        <button type="button" class="button" id="new-quote">Create another quotation</button>
+      </section>
+      <p class="preview-note" id="preview-note">Interactive portfolio preview · Illustrative estimates, no actual
+        shipments or payments.</p>
+    </section>
+
+    <section id="destinations" class="destinations-section">
+      <div class="section-title">
+        <h2>Our European destinations</h2>
+        <p>Specialist transportation from France.</p>
+      </div>
+      <div class="destination-grid" id="destination-grid"></div>
+      <div class="expansion">
+        <h3>Coming soon</h3>
+        <div id="coming-soon" class="coming-soon"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="wordmark" href="#home">VINOTRANSIT</a>
+    <p>© 2027 VinoTransit</p>
+  </footer>
+</body>
+
+</html>
