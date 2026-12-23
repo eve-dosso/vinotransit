@@ -20,3 +20,4 @@ __pycache__/
 # Generated reports
 test-results.xml
 trivy-report.json
+terraform/tfplan
